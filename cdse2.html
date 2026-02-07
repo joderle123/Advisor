@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDSE 2.0 - Klinisch-Pädagogisches Diagnostik-System</title>
+
+    <!-- External Dependencies -->
+    <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- =============================================
+         SIDEBAR
+         ============================================= -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <div class="sidebar-logo-icon">🧠</div>
+                <div>
+                    <h1>CDSE 2.0</h1>
+                    <span>Diagnostik-System</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="steps-nav">
+            <div class="step-item active" data-step="1" onclick="App.goToStep(1)">
+                <div class="step-number">1</div>
+                <div>
+                    <div class="step-title">Kind erfassen</div>
+                    <div class="step-subtitle">Stammdaten & ELDiB-Profil</div>
+                </div>
+            </div>
+            <div class="step-item" data-step="2" onclick="App.goToStep(2)">
+                <div class="step-number">2</div>
+                <div>
+                    <div class="step-title">Beobachten</div>
+                    <div class="step-subtitle">Screening & Analyse</div>
+                </div>
+            </div>
+            <div class="step-item" data-step="3" onclick="App.goToStep(3)">
+                <div class="step-number">3</div>
+                <div>
+                    <div class="step-title">Synthese</div>
+                    <div class="step-subtitle">Hypothesen & Gesamtbild</div>
+                </div>
+            </div>
+            <div class="step-item" data-step="4" onclick="App.goToStep(4)">
+                <div class="step-number">4</div>
+                <div>
+                    <div class="step-title">Bedienungsanleitung</div>
+                    <div class="step-subtitle">Handlungsleitfaden</div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="progress-info">
+                <div class="progress-text">
+                    <span>Fortschritt</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+                </div>
+            </div>
+            <div class="child-indicator" id="child-indicator">
+                <div class="child-avatar">👤</div>
+                <div>
+                    <div class="child-name" id="child-name">-</div>
+                    <div class="child-info" id="child-info">-</div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =============================================
+         MAIN CONTENT
+         ============================================= -->
+    <main class="main-content">
+        <header class="main-header">
+            <div>
+                <h2 id="header-title">1. Kind erfassen</h2>
+                <p id="header-subtitle">Stammdaten, Vorstellungsgrund & ELDiB-Profil</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary btn-sm" onclick="App.resetData()">Neu starten</button>
+            </div>
+        </header>
+
+        <div class="main-body">
+
+            <!-- =============================================
+                 STEP 1: Kind erfassen
+                 ============================================= -->
+            <div class="step-panel active" id="step-1">
+                <!-- Stammdaten -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">👤</div>
+                        <div>
+                            <div class="card-title">Stammdaten</div>
+                            <div class="card-subtitle">Grundlegende Informationen zum Kind</div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Name des Kindes *</label>
+                            <input type="text" class="form-input" id="input-name" placeholder="Vorname Nachname" onchange="App.updateChildIndicator()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Alter</label>
+                            <input type="number" class="form-input" id="input-alter" placeholder="z.B. 8" min="3" max="18" onchange="App.updateChildIndicator()">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Klasse</label>
+                            <input type="text" class="form-input" id="input-klasse" placeholder="z.B. 3a">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Schule</label>
+                            <input type="text" class="form-input" id="input-schule" placeholder="Name der Schule">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vorstellungsgrund -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🎯</div>
+                        <div>
+                            <div class="card-title">Vorstellungsgrund</div>
+                            <div class="card-subtitle">Was ist das Hauptproblem?</div>
+                        </div>
+                    </div>
+                    <div class="options-grid" id="hauptproblem-options">
+                        <div class="option-card" data-value="verhalten_extern" onclick="App.selectOption(this,'hauptproblem','stammdaten')">
+                            <div class="option-icon">💥</div>
+                            <div class="option-content">
+                                <div class="option-title">Externalisierend</div>
+                                <div class="option-desc">Aggression, Wut, Verweigerung</div>
+                            </div>
+                            <div class="option-checkbox">✓</div>
+                        </div>
+                        <div class="option-card" data-value="verhalten_intern" onclick="App.selectOption(this,'hauptproblem','stammdaten')">
+                            <div class="option-icon">😢</div>
+                            <div class="option-content">
+                                <div class="option-title">Internalisierend</div>
+                                <div class="option-desc">Rückzug, Ängste, Traurigkeit</div>
+                            </div>
+                            <div class="option-checkbox">✓</div>
+                        </div>
+                        <div class="option-card" data-value="aufmerksamkeit" onclick="App.selectOption(this,'hauptproblem','stammdaten')">
+                            <div class="option-icon">🎯</div>
+                            <div class="option-content">
+                                <div class="option-title">Aufmerksamkeit</div>
+                                <div class="option-desc">Konzentration, Unruhe</div>
+                            </div>
+                            <div class="option-checkbox">✓</div>
+                        </div>
+                        <div class="option-card" data-value="sozial" onclick="App.selectOption(this,'hauptproblem','stammdaten')">
+                            <div class="option-icon">👥</div>
+                            <div class="option-content">
+                                <div class="option-title">Soziale Probleme</div>
+                                <div class="option-desc">Gleichaltrige, Beziehungen</div>
+                            </div>
+                            <div class="option-checkbox">✓</div>
+                        </div>
+                        <div class="option-card" data-value="lernen" onclick="App.selectOption(this,'hauptproblem','stammdaten')">
+                            <div class="option-icon">📚</div>
+                            <div class="option-content">
+                                <div class="option-title">Schulische Probleme</div>
+                                <div class="option-desc">Lernrückstände</div>
+                            </div>
+                            <div class="option-checkbox">✓</div>
+                        </div>
+                        <div class="option-card" data-value="entwicklung" onclick="App.selectOption(this,'hauptproblem','stammdaten')">
+                            <div class="option-icon">📈</div>
+                            <div class="option-content">
+                                <div class="option-title">Entwicklung</div>
+                                <div class="option-desc">Allgemeine Verzögerung</div>
+                            </div>
+                            <div class="option-checkbox">✓</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zeitlicher Verlauf + Schweregrad -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">⏱️</div>
+                        <div>
+                            <div class="card-title">Zeitlicher Verlauf & Schweregrad</div>
+                            <div class="card-subtitle">Seit wann und wie stark?</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Seit wann?</label>
+                        <div class="options-grid" id="beginn-options">
+                            <div class="option-card" data-value="immer" onclick="App.selectOption(this,'symptom_beginn','stammdaten')">
+                                <div class="option-content"><div class="option-title">Schon immer</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                            <div class="option-card" data-value="frueh" onclick="App.selectOption(this,'symptom_beginn','stammdaten')">
+                                <div class="option-content"><div class="option-title">Frühe Kindheit</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                            <div class="option-card" data-value="schulstart" onclick="App.selectOption(this,'symptom_beginn','stammdaten')">
+                                <div class="option-content"><div class="option-title">Seit Schulbeginn</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                            <div class="option-card" data-value="kuerzlich" onclick="App.selectOption(this,'symptom_beginn','stammdaten')">
+                                <div class="option-content"><div class="option-title">Seit kurzem</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                            <div class="option-card" data-value="ereignis" onclick="App.selectOption(this,'symptom_beginn','stammdaten')">
+                                <div class="option-content"><div class="option-title">Nach Ereignis</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Schweregrad</label>
+                        <div class="options-grid" id="schweregrad-options">
+                            <div class="option-card" data-value="leicht" onclick="App.selectOption(this,'schweregrad','stammdaten')">
+                                <div class="option-content"><div class="option-title">Leicht</div><div class="option-desc">Gelegentlich</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                            <div class="option-card" data-value="mittel" onclick="App.selectOption(this,'schweregrad','stammdaten')">
+                                <div class="option-content"><div class="option-title">Mittel</div><div class="option-desc">Regelmäßig</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                            <div class="option-card" data-value="schwer" onclick="App.selectOption(this,'schweregrad','stammdaten')">
+                                <div class="option-content"><div class="option-title">Schwer</div><div class="option-desc">Täglich</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ELDiB Schnellprofil -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">📊</div>
+                        <div>
+                            <div class="card-title">ELDiB-Entwicklungsprofil</div>
+                            <div class="card-subtitle">Klicken Sie auf einen Bereich für die Detail-Einschätzung</div>
+                        </div>
+                    </div>
+                    <div class="eldib-profile">
+                        <div class="eldib-bereich" onclick="App.openELDiBDetail('verhalten')">
+                            <div class="eldib-bar-container">
+                                <div class="eldib-bar" id="eldib-bar-v" style="height:40%;background:#EF4444;"></div>
+                            </div>
+                            <div class="eldib-bereich-name">Verhalten</div>
+                            <div class="eldib-stufe" id="eldib-stufe-v">Stufe 2</div>
+                        </div>
+                        <div class="eldib-bereich" onclick="App.openELDiBDetail('kommunikation')">
+                            <div class="eldib-bar-container">
+                                <div class="eldib-bar" id="eldib-bar-k" style="height:40%;background:#3B82F6;"></div>
+                            </div>
+                            <div class="eldib-bereich-name">Kommunikation</div>
+                            <div class="eldib-stufe" id="eldib-stufe-k">Stufe 2</div>
+                        </div>
+                        <div class="eldib-bereich" onclick="App.openELDiBDetail('sozialisation')">
+                            <div class="eldib-bar-container">
+                                <div class="eldib-bar" id="eldib-bar-soz" style="height:40%;background:#10B981;"></div>
+                            </div>
+                            <div class="eldib-bereich-name">Sozialisation</div>
+                            <div class="eldib-stufe" id="eldib-stufe-soz">Stufe 2</div>
+                        </div>
+                        <div class="eldib-bereich" onclick="App.openELDiBDetail('kognition')">
+                            <div class="eldib-bar-container">
+                                <div class="eldib-bar" id="eldib-bar-kog" style="height:60%;background:#F59E0B;"></div>
+                            </div>
+                            <div class="eldib-bereich-name">Kognition</div>
+                            <div class="eldib-stufe" id="eldib-stufe-kog">Stufe 3</div>
+                        </div>
+                    </div>
+                    <p style="text-align:center;color:var(--gray-400);font-size:0.8rem;">Klicken Sie auf einen Balken, um Items im Detail zu bewerten</p>
+                </div>
+            </div>
+
+            <!-- =============================================
+                 STEP 2: Beobachten & Einschätzen
+                 ============================================= -->
+            <div class="step-panel" id="step-2">
+                <div class="info-alert">
+                    <div class="info-alert-icon">🔬</div>
+                    <div>Wählen Sie die relevanten Screening-Module. Danach dokumentieren Sie eine konkrete Situation mit der ABC-Analyse.</div>
+                </div>
+
+                <!-- Screening Module Grid -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">📋</div>
+                        <div>
+                            <div class="card-title">Klinisches Screening</div>
+                            <div class="card-subtitle">Module auswählen und ausfüllen</div>
+                        </div>
+                    </div>
+                    <div class="module-grid">
+                        <div class="module-card" data-module="aufmerksamkeit" onclick="App.openScreeningModule('aufmerksamkeit')">
+                            <div class="module-icon">🎯</div>
+                            <div class="module-title">Aufmerksamkeit & Aktivität</div>
+                            <div class="module-status">Nicht ausgefüllt</div>
+                        </div>
+                        <div class="module-card" data-module="emotionen" onclick="App.openScreeningModule('emotionen')">
+                            <div class="module-icon">😢</div>
+                            <div class="module-title">Emotionen & Ängste</div>
+                            <div class="module-status">Nicht ausgefüllt</div>
+                        </div>
+                        <div class="module-card" data-module="soziales" onclick="App.openScreeningModule('soziales')">
+                            <div class="module-icon">👥</div>
+                            <div class="module-title">Soziales & Beziehungen</div>
+                            <div class="module-status">Nicht ausgefüllt</div>
+                        </div>
+                        <div class="module-card" data-module="verhalten" onclick="App.openScreeningModule('verhalten')">
+                            <div class="module-icon">⚡</div>
+                            <div class="module-title">Verhalten & Regeln</div>
+                            <div class="module-status">Nicht ausgefüllt</div>
+                        </div>
+                        <div class="module-card" data-module="entwicklung" onclick="App.openScreeningModule('entwicklung')">
+                            <div class="module-icon">👶</div>
+                            <div class="module-title">Entwicklungsgeschichte</div>
+                            <div class="module-status">Nicht ausgefüllt</div>
+                        </div>
+                        <div class="module-card" data-module="familie" onclick="App.openScreeningModule('familie')">
+                            <div class="module-icon">👨‍👩‍👧‍👦</div>
+                            <div class="module-title">Familie & Umfeld</div>
+                            <div class="module-status">Nicht ausgefüllt</div>
+                        </div>
+                        <div class="module-card" data-module="trauma" onclick="App.openScreeningModule('trauma')">
+                            <div class="module-icon">⚠️</div>
+                            <div class="module-title">Trauma & Belastung</div>
+                            <div class="module-status">Nicht ausgefüllt</div>
+                        </div>
+                        <div class="module-card" data-module="ressourcen" onclick="App.openScreeningModule('ressourcen')">
+                            <div class="module-icon">💪</div>
+                            <div class="module-title">Ressourcen & Stärken</div>
+                            <div class="module-status">Nicht ausgefüllt</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABC-Analyse -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🔍</div>
+                        <div>
+                            <div class="card-title">Funktionale Verhaltensanalyse (ABC)</div>
+                            <div class="card-subtitle">Dokumentieren Sie eine konkrete Situation</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">A - Was geschah VORHER? (Antecedent)</label>
+                        <textarea class="form-input" id="abc-antecedent" rows="2" placeholder="Beschreiben Sie die Situation unmittelbar vor dem Verhalten..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">B - Was war das VERHALTEN? (Behavior)</label>
+                        <textarea class="form-input" id="abc-behavior" rows="2" placeholder="Beschreiben Sie das beobachtbare Verhalten genau..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">C - Was geschah DANACH? (Consequence)</label>
+                        <textarea class="form-input" id="abc-consequence" rows="2" placeholder="Wie haben Sie reagiert? Was war das Ergebnis?"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Vermutete Funktion</label>
+                        <div class="options-grid">
+                            <div class="option-card" data-value="aufmerksamkeit" onclick="App.selectOption(this,'funktion','funktion')">
+                                <div class="option-content"><div class="option-title">Aufmerksamkeit</div><div class="option-desc">Beachtung bekommen</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                            <div class="option-card" data-value="vermeidung" onclick="App.selectOption(this,'funktion','funktion')">
+                                <div class="option-content"><div class="option-title">Vermeidung</div><div class="option-desc">Anforderung entkommen</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                            <div class="option-card" data-value="kontrolle" onclick="App.selectOption(this,'funktion','funktion')">
+                                <div class="option-content"><div class="option-title">Kontrolle</div><div class="option-desc">Selbstbestimmung</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                            <div class="option-card" data-value="sensorisch" onclick="App.selectOption(this,'funktion','funktion')">
+                                <div class="option-content"><div class="option-title">Sensorisch</div><div class="option-desc">Fühlt sich gut an</div></div>
+                                <div class="option-checkbox">✓</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================
+                 STEP 3: Synthese
+                 ============================================= -->
+            <div class="step-panel" id="step-3">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">🧠</div>
+                        <div>
+                            <div class="card-title">Klinische Synthese</div>
+                            <div class="card-subtitle">Automatisch generierte Analyse aller Daten</div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="App.runSynthesis()" style="margin-left:auto;">Aktualisieren</button>
+                    </div>
+                    <div id="synthesis-content">
+                        <div class="empty-hint">Die Synthese wird automatisch generiert, sobald Sie diesen Schritt erreichen.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================
+                 STEP 4: Bedienungsanleitung
+                 ============================================= -->
+            <div class="step-panel" id="step-4">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">📖</div>
+                        <div>
+                            <div class="card-title">Bedienungsanleitung</div>
+                            <div class="card-subtitle">Personalisierter Handlungsleitfaden</div>
+                        </div>
+                        <div style="margin-left:auto;display:flex;gap:8px;">
+                            <button class="btn btn-success btn-sm" onclick="ExportEngine.exportToWord()">📥 Word-Export</button>
+                            <button class="btn btn-secondary btn-sm" onclick="window.print()">🖨️ Drucken</button>
+                        </div>
+                    </div>
+                    <div id="bedienungsanleitung-content">
+                        <div class="empty-hint">Die Bedienungsanleitung wird erstellt, sobald die Synthese abgeschlossen ist.</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="nav-footer">
+            <button class="btn btn-secondary" id="btn-prev" onclick="App.prevStep()" disabled>← Zurück</button>
+            <button class="btn btn-primary" id="btn-next" onclick="App.nextStep()">Weiter →</button>
+        </div>
+    </main>
+
+    <!-- =============================================
+         MODAL
+         ============================================= -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title">Modul</div>
+                <button class="modal-close" onclick="App.closeModal()">×</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="App.closeModal()">Abbrechen</button>
+                <button class="btn btn-primary" onclick="App.saveModal()">Speichern</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================================
+         SCRIPTS (Modular Architecture)
+         ============================================= -->
+    <!-- Data Modules -->
+    <script src="js/data/eldib-data.js"></script>
+    <script src="js/data/screening-data.js"></script>
+    <script src="js/data/synthesis-rules.js"></script>
+
+    <!-- Engine -->
+    <script src="js/engine/synthesis-engine.js"></script>
+
+    <!-- App -->
+    <script src="js/app/app.js"></script>
+    <script src="js/app/export.js"></script>
+</body>
+</html>
